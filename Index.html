@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Malla Curricular – Negocios Internacionales</title>
+
+<style>
+:root{
+  --bg:#f4f6fb;
+  --card:#ffffff;
+  --primary:#6c8cff;
+  --approved:#8ee4af;
+  --locked:#dddddd;
+  --text:#333;
+}
+
+body{
+  margin:0;
+  font-family:'Segoe UI', sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+h1{
+  text-align:center;
+  padding:20px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns: repeat(10, minmax(240px,1fr));
+  gap:15px;
+  padding:20px;
+  overflow-x:auto;
+}
+
+.column{
+  background:#eef1ff;
+  border-radius:16px;
+  padding:12px;
+}
+
+.column h2{
+  text-align:center;
+  font-size:15px;
+  margin-bottom:10px;
+}
+
+.course{
+  background:var(--card);
+  border-radius:12px;
+  padding:10px;
+  margin-bottom:8px;
+  cursor:pointer;
+  position:relative;
+  transition:.2s;
+  font-size:13px;
+}
+
+.course:hover{ transform:scale(1.02); }
+
+.course.approved{
+  background:var(--approved);
+  text-decoration:line-through;
+}
+
+.course.locked{
+  background:var(--locked);
+  cursor:not-allowed;
+  color:#666;
+}
+
+.course.locked:hover::after{
+  content:attr(data-tooltip);
+  position:absolute;
+  bottom:110%;
+  left:50%;
+  transform:translateX(-50%);
+  background:#333;
+  color:#fff;
+  padding:6px 8px;
+  border-radius:6px;
+  font-size:11px;
+  white-space:nowrap;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📚 Malla Curricular – Negocios Internacionales</h1>
+<div class="grid" id="grid"></div>
+
+<script>
+const courses = [
+/* NIVEL 1 */
+{ id:"LC1", name:"Lenguaje y Comunicación I", level:1, req:[] },
+{ id:"ETI", name:"Ética Ciudadana", level:1, req:[] },
+{ id:"MAT1", name:"Matemática Aplicada I", level:1, req:[] },
+{ id:"PSI", name:"Procesos Psicológicos", level:1, req:[] },
+{ id:"MET", name:"Metodologías de Investigación", level:1, req:[] },
+{ id:"HIS", name:"Historia Económica Nacional", level:1, req:[] },
+
+/* NIVEL 2 */
+{ id:"FIL", name:"Filosofía Aplicada", level:2, req:[] },
+{ id:"LC2", name:"Lenguaje y Comunicación II", level:2, req:["LC1"] },
+{ id:"ECO", name:"Economía y Empresa", level:2, req:[] },
+{ id:"ICI", name:"Introducción al Comercio Internacional", level:2, req:[] },
+{ id:"ESTB", name:"Estadística Básica", level:2, req:["MAT1"] },
+{ id:"MAT2", name:"Matemática Aplicada II", level:2, req:["MAT1"] },
+
+/* NIVEL 3 */
+{ id:"EST1", name:"Estadística para la Gestión I", level:3, req:["ESTB"] },
+{ id:"CCM", name:"Cross-Cultural Management", level:3, req:["ICI"] },
+{ id:"IIB", name:"Introduction to International Business", level:3, req:["ECO"] },
+{ id:"MATG", name:"Matemática para la Gestión", level:3, req:["MAT2"] },
+{ id:"RI", name:"International Relations", level:3, req:["ICI"] },
+{ id:"CON", name:"Contabilidad General", level:3, req:["MAT2"] },
+
+/* NIVEL 4 */
+{ id:"RIB", name:"Regulation of International Business", level:4, req:["IIB"] },
+{ id:"MIC", name:"Microeconomía", level:4, req:["IIB"] },
+{ id:"EST2", name:"Estadística para la Gestión II", level:4, req:["EST1"] },
+{ id:"EIP", name:"Economic Integration Processes", level:4, req:["RI"] },
+{ id:"MKT", name:"Marketing Internacional", level:4, req:["EST1"] },
+{ id:"COST", name:"Costos y Presupuestos", level:4, req:["CON"] },
+{ id:"TALL1", name:"International Business Workshop I", level:4, req:["LC2"] },
+
+/* NIVEL 5 */
+{ id:"EXP", name:"Exports, Imports and Customs", level:5, req:["RIB"] },
+{ id:"MAC", name:"Macroeconomía", level:5, req:["MIC"] },
+{ id:"MCU", name:"Métodos Cuantitativos de Investigación", level:5, req:["EST2"] },
+{ id:"BIG", name:"Inteligencia de Negocios y Big Data", level:5, req:["MKT","EST2"] },
+{ id:"IMI", name:"International Market Intelligence", level:5, req:["MKT"] },
+{ id:"EMP", name:"Emprendimiento Global y Digital", level:5, req:["MKT"] },
+{ id:"TALL2", name:"International Business Workshop II", level:5, req:["IIB"] },
+
+/* NIVEL 6 */
+{ id:"LOG1", name:"International Logistics I", level:6, req:["EXP"] },
+{ id:"TCI", name:"Theory of International Trade", level:6, req:["MAC"] },
+{ id:"STR", name:"International Business Strategies", level:6, req:["MAC"] },
+{ id:"SERV", name:"Innovación de Servicios Internacionales", level:6, req:["MAC"] },
+{ id:"CMI", name:"Comportamiento de Mercados Internacionales", level:6, req:["IMI"] },
+{ id:"FIN1", name:"Finanzas Empresariales I", level:6, req:["MATG","COST"] },
+
+/* NIVEL 7 */
+{ id:"LOG2", name:"International Logistics II", level:7, req:["LOG1"] },
+{ id:"PRIC", name:"Estrategia de Producción y Precios", level:7, req:["STR"] },
+{ id:"STD", name:"Global Standards Requirements", level:7, req:["STR","SERV"] },
+{ id:"NEG", name:"Negociación Internacional", level:7, req:["EIP","CCM"] },
+{ id:"PROD", name:"Innovation and Product Development", level:7, req:["CMI"] },
+{ id:"FIN2", name:"Finanzas Empresariales II", level:7, req:["FIN1"] },
+
+/* NIVEL 8 */
+{ id:"SCM", name:"Global Supply Chain Management", level:8, req:["LOG2"] },
+{ id:"ETH", name:"Ética y Sostenibilidad Empresarial", level:8, req:["TCI"] },
+{ id:"SEM", name:"Seminario Integrador", level:8, req:["PRIC","MCU"] },
+{ id:"COM", name:"Commercial Promotion & Communication", level:8, req:["PROD"] },
+{ id:"FDI", name:"Doing Global Business & FDI", level:8, req:["NEG"] },
+{ id:"TF1", name:"International Trade Finance I", level:8, req:["FIN2"] },
+
+/* NIVEL 9 */
+{ id:"HR", name:"Global Human Resources", level:9, req:["ETH"] },
+{ id:"ALLY", name:"Strategic Alliances", level:9, req:["STD"] },
+{ id:"RES1", name:"Research Seminar I", level:9, req:["SEM"] },
+{ id:"POL", name:"Política de Comercio Exterior", level:9, req:["FDI"] },
+{ id:"PROJ", name:"Proyectos Sostenibles Internacionales", level:9, req:["COM"] },
+{ id:"TF2", name:"International Trade Finance II", level:9, req:["TF1"] },
+
+/* NIVEL 10 */
+{ id:"DIR", name:"International Strategic Management", level:10, req:["ALLY"] },
+{ id:"DLOG", name:"Global Logistics Management", level:10, req:["SCM"] },
+{ id:"CFIN", name:"International Corporate Finance", level:10, req:["TF2"] },
+{ id:"RES2", name:"Research Seminar II", level:10, req:["RES1"] }
+];
+
+const saved = JSON.parse(localStorage.getItem("approvedCourses")) || [];
+
+function render(){
+  const grid = document.getElementById("grid");
+  grid.innerHTML="";
+
+  for(let lvl=1; lvl<=10; lvl++){
+    const col = document.createElement("div");
+    col.className="column";
+    col.innerHTML=`<h2>Nivel ${lvl}</h2>`;
+
+    courses.filter(c=>c.level===lvl).forEach(c=>{
+      const div=document.createElement("div");
+      div.className="course";
+      div.textContent=c.name;
+
+      const approved = saved.includes(c.id);
+      const missing = c.req.filter(r=>!saved.includes(r));
+
+      if(approved){
+        div.classList.add("approved");
+      }else if(missing.length){
+        div.classList.add("locked");
+        div.dataset.tooltip="Falta aprobar: "+missing.join(", ");
+      }
+
+      div.onclick=()=>{
+        if(div.classList.contains("locked")) return;
+        if(saved.includes(c.id)){
+          saved.splice(saved.indexOf(c.id),1);
+        }else{
+          saved.push(c.id);
+        }
+        localStorage.setItem("approvedCourses",JSON.stringify(saved));
+        render();
+      };
+
+      col.appendChild(div);
+    });
+
+    grid.appendChild(col);
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
